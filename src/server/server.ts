@@ -265,7 +265,7 @@ export class McpServer<
     name: string,
     config: ToolConfig<InputArgs>,
     cb: ToolCallback<InputArgs>,
-  ): RegisteredTool | McpServer<Record<string, ToolDef>> {
+  ): RegisteredTool | McpServer<Record<string, ToolDef>, TWidgetsConfig> {
     super.registerTool(name, config, cb);
     return this;
   }

@@ -36,7 +36,7 @@ export type InferTools<ServerType> = ServerType extends {
  * ```
  */
 export type WidgetsConfig<ServerType> = ServerType extends {
-  $types: McpServerTypes<unknown, infer C>;
+  $types: McpServerTypes<Record<string, ToolDef>, infer C>;
 }
   ? C
   : undefined;
