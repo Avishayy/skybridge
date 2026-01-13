@@ -21,10 +21,25 @@ export type AnyToolRegistry = Record<string, ToolDef>;
  * ```
  */
 export type InferTools<ServerType> = ServerType extends {
-  $types: McpServerTypes<infer W>;
+  $types: McpServerTypes<infer W, unknown>;
 }
   ? W
   : never;
+
+/**
+ * Extract the widgetsConfig type from an McpServer instance.
+ *
+ * @example
+ * ```ts
+ * type Config = WidgetsConfig<MyServer>;
+ * // { locale: "he" }
+ * ```
+ */
+export type WidgetsConfig<ServerType> = ServerType extends {
+  $types: McpServerTypes<unknown, infer C>;
+}
+  ? C
+  : undefined;
 type ExtractTool<
   ServerType,
   K extends ToolNames<ServerType>,
