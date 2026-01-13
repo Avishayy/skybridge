@@ -26,14 +26,25 @@ class TemplateHelper {
     serverUrl: string;
     widgetFile: string;
     styleFile: string;
+    widgetsConfig?: unknown;
   }): string {
     const template = this.loadTemplate("production");
-    return template(data);
+    return template({
+      ...data,
+      widgetsConfigJson: JSON.stringify(data.widgetsConfig),
+    });
   }
 
-  renderDevelopment(data: { serverUrl: string; widgetName: string }): string {
+  renderDevelopment(data: {
+    serverUrl: string;
+    widgetName: string;
+    widgetsConfig?: unknown;
+  }): string {
     const template = this.loadTemplate("development");
-    return template(data);
+    return template({
+      ...data,
+      widgetsConfigJson: JSON.stringify(data.widgetsConfig),
+    });
   }
 }
 
