@@ -1,4 +1,7 @@
 <base href="{{serverUrl}}" />
+<script type="module">
+  window.skybridge = { widgetsConfig: {{{widgetsConfigJson}}} };
+</script>
 <div id="root"></div>
 <script type="module">
   import('{{serverUrl}}/assets/{{widgetFile}}');

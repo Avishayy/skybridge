@@ -1,5 +1,8 @@
 <base href="{{serverUrl}}" />
 <script type="module">
+  window.skybridge = { widgetsConfig: {{{widgetsConfigJson}}} };
+</script>
+<script type="module">
   import { injectIntoGlobalHook } from "{{serverUrl}}/@react-refresh";
   injectIntoGlobalHook(window); window.$RefreshReg$ = () => {};
   window.$RefreshSig$ = () => (type) => type;
