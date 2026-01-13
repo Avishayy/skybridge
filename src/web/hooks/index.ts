@@ -15,4 +15,5 @@ export { useSendFollowUpMessage } from "./use-send-follow-up-message.js";
 export { useTheme } from "./use-theme.js";
 export { useToolInfo } from "./use-tool-info.js";
 export { useUserAgent } from "./use-user-agent.js";
+export { useWidgetsConfig } from "./use-widgets-config.js";
 export { useWidgetState } from "./use-widget-state.js";
