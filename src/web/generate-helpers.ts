@@ -1,4 +1,9 @@
-import type { InferTools, ToolInput, ToolOutput } from "../server/index.js";
+import type {
+  InferTools,
+  ToolInput,
+  ToolOutput,
+  WidgetsConfig,
+} from "../server/index.js";
 import {
   type CallToolAsyncFn,
   type CallToolFn,
@@ -6,6 +11,7 @@ import {
   useCallTool,
 } from "./hooks/use-call-tool.js";
 import { type ToolState, useToolInfo } from "./hooks/use-tool-info.js";
+import { useWidgetsConfig } from "./hooks/use-widgets-config.js";
 import type { CallToolResponse, Objectify, Prettify } from "./types.js";
 
 type TypedCallToolResponse<TOutput> = CallToolResponse & {
@@ -146,6 +152,30 @@ export function generateHelpers<ServerType = never>() {
         ToolInput<ServerType, ToolName>,
         ToolOutput<ServerType, ToolName>
       >;
+    },
+
+    /**
+     * Typed version of `useWidgetsConfig` that provides type inference
+     * based on the server's widgetsConfig option.
+     *
+     * @returns The widgets config object with full type safety.
+     *
+     * @example
+     * ```typescript
+     * // Server defines config:
+     * const server = new McpServer(
+     *   { name: "my-app", version: "1.0" },
+     *   { widgetsConfig: { locale: "he", theme: "dark" } }
+     * );
+     *
+     * // Widget accesses it with full type safety:
+     * const config = useWidgetsConfig();
+     * // config is typed as { locale: string; theme: string }
+     * console.log(config.locale); // "he"
+     * ```
+     */
+    useWidgetsConfig: (): WidgetsConfig<ServerType> => {
+      return useWidgetsConfig<WidgetsConfig<ServerType>>();
     },
   };
 }
