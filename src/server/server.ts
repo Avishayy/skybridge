@@ -88,8 +88,12 @@ type ExtractStructuredContent<T> = T extends { structuredContent: infer SC }
  *
  * Inspired by tRPC's _def pattern and Hono's type markers.
  */
-export interface McpServerTypes<TTools extends Record<string, ToolDef> = {}> {
+export interface McpServerTypes<
+  TTools extends Record<string, ToolDef> = {},
+  TWidgetsConfig = undefined,
+> {
   readonly tools: TTools;
+  readonly widgetsConfig: TWidgetsConfig;
 }
 
 type Simplify<T> = { [K in keyof T]: T[K] };
@@ -106,13 +110,15 @@ type ShapeOutput<Shape extends ZodRawShapeCompat> = Simplify<
 >;
 type AddTool<
   TTools,
+  TWidgetsConfig,
   TName extends string,
   TInput extends ZodRawShapeCompat,
   TOutput,
 > = McpServer<
   TTools & {
     [K in TName]: ToolDef<ShapeOutput<TInput>, TOutput>;
-  }
+  },
+  TWidgetsConfig
 >;
 
 type ToolConfig<TInput extends ZodRawShapeCompat | AnySchema> = {
@@ -132,10 +138,25 @@ type ToolHandler<
   extra: RequestHandlerExtra<ServerRequest, ServerNotification>,
 ) => TReturn | Promise<TReturn>;
 
+type McpServerOptions<TWidgetsConfig> = {
+  capabilities?: Record<string, unknown>;
+  widgetsConfig?: TWidgetsConfig;
+};
+
 export class McpServer<
   TTools extends Record<string, ToolDef> = {},
+  TWidgetsConfig = undefined,
 > extends McpServerBase {
-  declare readonly $types: McpServerTypes<TTools>;
+  declare readonly $types: McpServerTypes<TTools, TWidgetsConfig>;
+  private readonly widgetsConfig: TWidgetsConfig;
+
+  constructor(
+    serverInfo: { name: string; version: string },
+    options?: McpServerOptions<TWidgetsConfig>,
+  ) {
+    super(serverInfo, options);
+    this.widgetsConfig = options?.widgetsConfig as TWidgetsConfig;
+  }
 
   registerWidget<
     TName extends string,
@@ -149,7 +170,7 @@ export class McpServer<
       outputSchema?: ZodRawShapeCompat | AnySchema;
     },
     toolCallback: ToolHandler<TInput, TReturn>,
-  ): AddTool<TTools, TName, TInput, ExtractStructuredContent<TReturn>> {
+  ): AddTool<TTools, TWidgetsConfig, TName, TInput, ExtractStructuredContent<TReturn>> {
     const uri = `ui://widgets/${name}.html`;
     const resourceMetadata: ResourceMeta = {
       ...(resourceConfig._meta ?? {}),
@@ -180,10 +201,12 @@ export class McpServer<
                 serverUrl,
                 widgetFile: this.lookupDistFile(`src/widgets/${name}.tsx`),
                 styleFile: this.lookupDistFile("style.css"),
+                widgetsConfig: this.widgetsConfig,
               })
             : templateHelper.renderDevelopment({
                 serverUrl,
                 widgetName: name,
+                widgetsConfig: this.widgetsConfig,
               });
 
         return {
@@ -215,6 +238,7 @@ export class McpServer<
 
     return this as AddTool<
       TTools,
+      TWidgetsConfig,
       TName,
       TInput,
       ExtractStructuredContent<TReturn>
@@ -229,7 +253,7 @@ export class McpServer<
     name: TName,
     config: ToolConfig<InputArgs>,
     cb: ToolHandler<InputArgs, TReturn>,
-  ): AddTool<TTools, TName, InputArgs, ExtractStructuredContent<TReturn>>;
+  ): AddTool<TTools, TWidgetsConfig, TName, InputArgs, ExtractStructuredContent<TReturn>>;
 
   override registerTool<InputArgs extends ZodRawShapeCompat>(
     name: string,
